@@ -1,0 +1,11 @@
+.git
+.gitignore
+.env
+.env.example
+*.db
+data/
+__pycache__/
+*.pyc
+.venv/
+README.md
+nginx/
