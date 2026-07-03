@@ -163,12 +163,19 @@ token created in the UI may omit `admin:write:accounts` → silence returns `403
 the token with it included, or `IP_SCRUTINY_AUTO_IPBLOCK` writes will 403 (logged
 as an error; nothing else in the bot is affected).
 
+**Email-domain scrutiny's `register_email_domain_block` needs another scope,
+`admin:write:email_domain_blocks`**, to `POST /api/v1/admin/email_domain_blocks`
+— same deal: mint (or re-mint) the token with it included, or
+`CHECK_MAIL_AUTO_DOMAIN_BLOCK` writes (both the signup-time path and the
+report-triggered suspend override) will 403 (logged as an error; the suspend
+itself still goes through since that only needs `admin:write:accounts`).
+
 Mint a correctly-scoped token from the Rails console on mammut:
 
 ```bash
 ssh mammut 'docker exec $(docker ps -f name=live-web-1 -q) bin/rails runner "
 acct = Account.find_local(%q{bot})
-scopes = %q{read:statuses write:statuses admin:read:reports admin:write:accounts admin:write:ip_blocks}
+scopes = %q{read:statuses write:statuses admin:read:reports admin:write:accounts admin:write:ip_blocks admin:write:email_domain_blocks}
 app = Doorkeeper::Application.create!(name: %q{Abuse handler vN}, scopes: scopes, redirect_uri: %q{urn:ietf:wg:oauth:2.0:oob})
 tok = Doorkeeper::AccessToken.create!(application_id: app.id, resource_owner_id: acct.user.id, scopes: scopes)
 puts tok.token
@@ -195,6 +202,15 @@ created either way):
 curl -s -o /dev/null -w "%{http_code}\n" -X POST \
   -H "Authorization: Bearer $ABUSE_BOT_TOKEN" \
   https://yttrx.com/api/v1/admin/ip_blocks
+```
+
+And for `admin:write:email_domain_blocks` (`403` = missing scope; `422` =
+authorized, just missing/invalid params):
+
+```bash
+curl -s -o /dev/null -w "%{http_code}\n" -X POST \
+  -H "Authorization: Bearer $ABUSE_BOT_TOKEN" \
+  https://yttrx.com/api/v1/admin/email_domain_blocks
 ```
 
 ## Mastodon side (mammut)
