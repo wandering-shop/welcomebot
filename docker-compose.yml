@@ -3,7 +3,7 @@ version: "3.8"
 
 services:
   welcomebot:
-    build: .
+    image: gitea.blairhaus.net/pmb/yttrx-welcomebot:latest
     container_name: yttrx-welcomebot
     restart: unless-stopped
     env_file: .env
