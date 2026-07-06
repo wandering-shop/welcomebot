@@ -24,7 +24,7 @@ Options:
       --since WHEN     Only logs newer than WHEN (e.g. 1h, 30m, 2026-06-17, 2026-06-17T20:00).
       --abuse          Only abuse-handler lines (reports, silences, dry-run, tiers).
       --welcome        Only welcome lines.
-      --ip             Only IP-scrutiny lines (classifications, ip_block writes, RDAP errors).
+      --ip             Only IP-scrutiny lines (classifications, ip_block writes, ipapi.is errors).
   -g, --grep PATTERN   Only lines matching PATTERN (extended regex).
   -h, --help           Show this help.
 
@@ -44,7 +44,7 @@ while [ $# -gt 0 ]; do
     --since)     shift; since="${1:?--since needs a value}" ;;
     --abuse)     pattern='welcomebot (report |auto-|\[DRY-RUN\]|tier=|silenc|holds a staff|allowlisted)' ;;
     --welcome)   pattern='welcomebot (welcomed|already welcomed|skipping non-local|queued)' ;;
-    --ip)        pattern='welcomebot (flagged signup|RDAP lookup failed|ip_block|unparseable ip)' ;;
+    --ip)        pattern='welcomebot (flagged signup|ipapi\.is lookup failed|ip_block|unparseable ip)' ;;
     -g|--grep)   shift; pattern="${1:?--grep needs a value}" ;;
     -h|--help)   usage; exit 0 ;;
     *) echo "welcomebot-logs: unknown option: $1" >&2; usage >&2; exit 2 ;;
